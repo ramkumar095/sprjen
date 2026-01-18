@@ -1,0 +1,36 @@
+pipeline {
+    agent any
+    tools{
+        jdk 'Java21'
+        maven 'Maven'
+    }
+    stages {
+        stage('Checkout Code') {
+            steps {
+                echo 'Pulling from Github'
+				git branch: 'main', credentialsId: 'Git-Credential', url: 'https://github.com/ramkumar095/sprjen.git'
+            }
+        }
+        
+        stage('Build Project') {
+            steps {
+                echo 'Building Java project'
+                bat 'mvn clean package -DskipTests'
+            }
+        }
+       
+       stage('Run Application') {
+            steps {
+                bat 'java -jar target/springjendemo-0.0.1-SNAPSHOT.jar --server.port=0'
+            }
+        }
+    }
+    post { 
+        success { 
+            echo 'Build and Run is SUCCESSFUL!'
+        }
+        failure{
+            echo 'OOPS!!! Failure.'
+        }
+    }
+}
